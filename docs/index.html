@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FalOTS | Orthogonal Target-Aware SAM</title>
+  <meta name="description" content="FalOTS adapts sharpness-aware minimization for federated active learning under global class imbalance. Read the arXiv preprint and explore results across eight benchmarks.">
+  <meta name="theme-color" content="#f4f6fd">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FalOTS: Orthogonal Target-Aware SAM for Federated Active Learning Under Global Class Imbalance">
+  <meta property="og:description" content="An orthogonal correction to SAM that accounts for the evolving global label distribution during federated active learning.">
+  <meta property="og:image" content="https://phutran1005.github.io/FalOTS/assets/teaser.webp">
+  <meta property="og:image:alt" content="Perturbation geometry and CIFAR-10 loss landscapes from the FalOTS preprint">
+  <meta name="citation_title" content="FalOTS: Orthogonal Target-Aware SAM for Federated Active Learning Under Global Class Imbalance">
+  <meta name="citation_author" content="Dinh Phu Tran">
+  <meta name="citation_author" content="Seon Kwon Kim">
+  <meta name="citation_author" content="Thao Do">
+  <meta name="citation_author" content="Dam Hoang Phuong">
+  <meta name="citation_author" content="Minh Son Hoang">
+  <meta name="citation_author" content="Saad Wazir">
+  <meta name="citation_author" content="Seungmin Yang">
+  <meta name="citation_author" content="Daeyoung Kim">
+  <meta name="citation_date" content="2026/12/09">
+  <meta name="citation_arxiv_id" content="2612.12503">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.12503">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>FalOTS</a>
+      <nav aria-label="On this page">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#citation">Citation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="paper-title">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow"><span>arXiv preprint</span><time datetime="2026-12-09">December 2026</time></p>
+          <h1 id="paper-title">
+            <span class="project-name">FalOTS</span>
+            <span class="paper-title">Orthogonal Target-Aware SAM for Federated Active Learning Under Global Class Imbalance</span>
+          </h1>
+          <ul class="author-list" aria-label="Authors">
+            <li>Dinh Phu Tran</li>
+            <li>Seon Kwon Kim</li>
+            <li>Thao Do</li>
+            <li>Dam Hoang Phuong</li>
+            <li>Minh Son Hoang</li>
+            <li>Saad Wazir</li>
+            <li>Seungmin Yang</li>
+            <li>Daeyoung Kim</li>
+          </ul>
+          <p class="affiliation">School of Computing, KAIST, Republic of Korea</p>
+          <div class="actions">
+            <a class="button primary" href="https://arxiv.org/pdf/2612.12503">Read the paper</a>
+            <a class="button" href="https://arxiv.org/abs/2612.12503">arXiv</a>
+            <a class="button" href="https://github.com/PhuTran1005/FalOTS">GitHub</a>
+          </div>
+          <p class="release-note">Research code release pending peer review.</p>
+        </div>
+
+        <figure class="hero-figure">
+          <div class="figure-header">
+            <span>Global loss landscape</span>
+            <span class="figure-tag">CIFAR-10</span>
+          </div>
+          <div class="hero-plot">
+            <img src="assets/landscape.webp" width="542" height="434" alt="The FalOTS loss surface and its contour projection on CIFAR-10">
+          </div>
+          <figcaption><span>FalOTS · γ = 20 · α = 0.1</span><a href="assets/loss-comparison.webp">Compare loss surfaces</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section container abstract-grid" id="abstract" aria-labelledby="abstract-title">
+      <div class="section-title">
+        <h2 id="abstract-title">Abstract</h2>
+      </div>
+      <div class="reading">
+        <p>Federated active learning reduces annotation costs by selecting examples to label across clients. When the aggregate labeled data has different class proportions from the desired evaluation distribution, the mismatch can persist even with nearly i.i.d. clients. Standard sharpness-aware minimization (SAM) follows the empirical training gradient when it constructs a perturbation, so frequent classes can dominate its direction.</p>
+        <p>FalOTS uses the current global labeled prior and the target prior to estimate a target-aware gradient. It projects that gradient orthogonally to the empirical gradient and adds the resulting unit direction to the SAM perturbation. The subsequent descent uses the original unweighted loss. The paper characterizes the correction geometrically and gives sufficient conditions for a lower target risk after one update than SAM. Experiments on eight image and text benchmarks show gains over federated active learning baselines under limited labeling budgets.</p>
+      </div>
+    </section>
+
+    <section class="section tinted" id="method" aria-labelledby="method-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="method-title">An orthogonal correction to SAM</h2>
+          <p>The correction incorporates the evolving gap between labeled and target class proportions during local training.</p>
+        </div>
+        <div class="method-grid">
+          <dl class="method-steps">
+            <div>
+              <dt>Estimate the target-aware gradient</dt>
+              <dd>After each acquisition, the server aggregates labeled class counts and broadcasts weights based on the ratio of the target prior to the global labeled prior. Each client computes a weighted gradient on its labeled mini-batch.</dd>
+            </div>
+            <div>
+              <dt>Keep the orthogonal component</dt>
+              <dd>Project out the component along the empirical gradient and normalize the residual <var>u</var>. Its contribution is first-order neutral to the empirical mini-batch loss.</dd>
+            </div>
+            <div>
+              <dt>Perturb, then descend</dt>
+              <dd>Add <var>ρu</var> to the SAM perturbation. Evaluate the gradient of the unweighted loss at the perturbed parameters for the descent step.</dd>
+            </div>
+          </dl>
+          <figure class="media-card method-figure">
+            <div class="figure-header"><span>Perturbation geometry</span></div>
+            <img src="assets/geometry.webp" width="680" height="481" loading="lazy" alt="Vector diagram showing the SAM perturbation along the empirical gradient and its orthogonal correction u. Their sum gives the FalOTS perturbation.">
+            <figcaption>FalOTS combines the SAM perturbation with a complementary target-aware direction.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="results" aria-labelledby="results-title">
+      <div class="section-title">
+        <h2 id="results-title">Results across eight benchmarks</h2>
+        <p>FalOTS improves test accuracy under limited labeling budgets on natural images, medical images, and text. The main experiments average results over five random seeds.</p>
+      </div>
+      <div class="results-summary">
+        <div class="metric">
+          <p class="metric-value">+1.22 <span>pp</span></p>
+          <p>vs. FedSAM on CIFAR-100</p>
+        </div>
+        <div class="metric">
+          <p class="metric-value">+2.71 <span>pp</span></p>
+          <p>vs. FairFAL on CIFAR-100</p>
+        </div>
+        <p class="metric-context">FalOTS reaches <strong>31.95%</strong> test accuracy at a <strong>45%</strong> labeling budget with pooled imbalance γ = 20 and client heterogeneity α = 0.1.</p>
+      </div>
+
+      <div class="results-browser" data-results>
+        <div class="tab-list" role="tablist" aria-label="Benchmark results" hidden>
+          <button id="tab-natural" type="button" role="tab" aria-controls="panel-natural">Natural images</button>
+          <button id="tab-medical" type="button" role="tab" aria-controls="panel-medical">Medical images</button>
+          <button id="tab-text" type="button" role="tab" aria-controls="panel-text">Text</button>
+          <button id="tab-classes" type="button" role="tab" aria-controls="panel-classes">Rare classes</button>
+        </div>
+
+        <section id="panel-natural" class="result-panel" aria-labelledby="natural-title">
+          <div class="panel-header">
+            <h3 id="natural-title">Natural image classification</h3>
+            <a href="assets/natural-images.webp">Open full-size figure</a>
+          </div>
+          <figure>
+            <img src="assets/natural-images.webp" width="2600" height="1219" loading="lazy" alt="Test accuracy over labeling budgets on Fashion-MNIST, CIFAR-10, CIFAR-100, and Tiny ImageNet. FalOTS is among the strongest curves at both client heterogeneity levels.">
+            <figcaption>Global query selector. Pooled imbalance γ = 20, with heterogeneous clients at α = 0.1 and nearly i.i.d. clients at α = 100.</figcaption>
+          </figure>
+        </section>
+
+        <section id="panel-medical" class="result-panel" aria-labelledby="medical-title">
+          <div class="panel-header"><h3 id="medical-title">Naturally imbalanced medical datasets</h3></div>
+          <table>
+            <caption>Final-round test accuracy at a 45% labeling budget</caption>
+            <thead>
+              <tr><th scope="col">Dataset</th><th scope="col">α</th><th scope="col">FedSAM</th><th scope="col">FalOTS</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">OctMNIST</th><td>0.1</td><td>72.23%</td><td><strong>72.86%</strong></td></tr>
+              <tr><th scope="row">OctMNIST</th><td>100</td><td>76.46%</td><td><strong>76.88%</strong></td></tr>
+              <tr><th scope="row">DermaMNIST</th><td>0.1</td><td>73.41%</td><td><strong>74.59%</strong></td></tr>
+              <tr><th scope="row">DermaMNIST</th><td>100</td><td>77.36%</td><td><strong>77.42%</strong></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="panel-text" class="result-panel" aria-labelledby="text-title">
+          <div class="panel-header">
+            <h3 id="text-title">Text classification</h3>
+            <a href="assets/text-results.webp">Open full-size figure</a>
+          </div>
+          <figure>
+            <img src="assets/text-results.webp" width="2400" height="867" loading="lazy" alt="Accuracy curves on AGNews and DBpedia-14, with the FalOTS curve above the FairFAL and SAM-based baselines across the plotted labeling budgets.">
+            <figcaption>AGNews and DBpedia-14 with pretrained DistilBERT, pooled imbalance γ = 20, and client heterogeneity α = 0.1.</figcaption>
+          </figure>
+        </section>
+
+        <section id="panel-classes" class="result-panel" aria-labelledby="classes-title">
+          <div class="panel-header">
+            <h3 id="classes-title">Accuracy on rare classes</h3>
+            <a href="assets/classwise-results.webp">Open full-size figure</a>
+          </div>
+          <figure>
+            <img src="assets/classwise-results.webp" width="2600" height="720" loading="lazy" alt="Classwise accuracy on CIFAR-10 and grouped head, medium, and tail accuracy on CIFAR-100. FalOTS improves accuracy for the rarest CIFAR-10 classes relative to FedSAM.">
+            <figcaption>At a 45% labeling budget with γ = 20 and α = 0.1, FalOTS improves accuracy on the three rarest CIFAR-10 classes by 1.70 to 3.40 percentage points over FedSAM.</figcaption>
+          </figure>
+        </section>
+      </div>
+    </section>
+
+    <section class="section tinted" id="citation" aria-labelledby="citation-title">
+      <div class="container citation-grid">
+        <div class="section-title">
+          <h2 id="citation-title">Citation</h2>
+          <p>arXiv:2612.12503 · 2026</p>
+          <a href="https://arxiv.org/abs/2612.12503">View preprint record</a>
+        </div>
+        <div class="citation-card">
+          <div class="citation-header">
+            <span>BibTeX</span>
+            <button type="button" class="button copy-button" data-copy hidden>Copy BibTeX</button>
+          </div>
+          <pre><code id="bibtex">@misc{tran2026falots,
+  title         = {{FalOTS}: Orthogonal Target-Aware {SAM} for Federated Active Learning Under Global Class Imbalance},
+  author        = {Dinh Phu Tran and Seon Kwon Kim and Thao Do and Dam Hoang Phuong and Minh Son Hoang and Saad Wazir and Seungmin Yang and Daeyoung Kim},
+  year          = {2026},
+  eprint        = {2612.12503},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2612.12503}
+}</code></pre>
+          <p class="visually-hidden" data-copy-status role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>FalOTS</a><p>School of Computing, KAIST</p></div>
+      <div class="footer-links">
+        <a href="mailto:phutx2000@kaist.ac.kr">Contact</a>
+        <a href="https://github.com/PhuTran1005/FalOTS/releases">Release updates</a>
+        <a href="https://github.com/eliahuhorwitz/Academic-project-page-template">Page inspiration</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
