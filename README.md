@@ -19,7 +19,26 @@ In federated active learning, the combined labeled data across clients can have 
 
 FalOTS adapts sharpness-aware minimization (SAM) to this mismatch during local training. It uses the target and current global labeled class priors to estimate a target-aware gradient. It then adds the normalized component orthogonal to the empirical gradient to the SAM perturbation and computes descent with the original unweighted loss.
 
-The preprint reports experiments on eight benchmarks across natural images, medical images, and text. On CIFAR-100 with a pooled imbalance ratio of 20, Dirichlet α = 0.1, and a 45% labeling budget, FalOTS reaches **31.95%** test accuracy versus **30.73%** for FedSAM and **29.24%** for FairFAL.
+![The FalOTS perturbation combines the SAM direction with an orthogonal target-aware component. The accompanying CIFAR-10 panels compare the loss landscapes of SGD, SAM, and FalOTS.](assets/falots-overview.webp)
+
+## Results
+
+The preprint evaluates FalOTS on eight benchmarks across natural images, medical images, and text. The table shows **balanced test accuracy (%) at a 45% labeling budget** for the four natural image benchmarks, averaged over five seeds with pooled imbalance γ = 20. Dirichlet α = 0.1 corresponds to strongly non-i.i.d. clients and α = 100 to nearly i.i.d. clients.
+
+| Dataset | α | FairFAL | FedSAM | FalOTS | Δ vs. FedSAM (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fashion-MNIST | 0.1 | 87.47 | 87.97 | **88.00** | +0.03 |
+| CIFAR-10 | 0.1 | 60.46 | 62.04 | **63.28** | +1.24 |
+| CIFAR-100 | 0.1 | 29.24 | 30.73 | **31.95** | +1.22 |
+| Tiny ImageNet | 0.1 | 21.47 | 22.14 | **22.64** | +0.50 |
+| Fashion-MNIST | 100 | 88.91 | 89.63 | **89.84** | +0.21 |
+| CIFAR-10 | 100 | 64.53 | 66.91 | **68.28** | +1.37 |
+| CIFAR-100 | 100 | 30.03 | 31.18 | **31.63** | +0.45 |
+| Tiny ImageNet | 100 | 21.25 | 21.55 | **22.08** | +0.53 |
+
+![Balanced test accuracy curves across labeling budgets for Fashion-MNIST, CIFAR-10, CIFAR-100, and Tiny ImageNet, at α = 0.1 and α = 100, using the global query selector.](assets/natural-image-results.webp)
+
+The curves show results with the global query selector. See [Tables 5 and 6 in the preprint](https://arxiv.org/pdf/2612.12503v1#page=36) for all reported budgets and baseline scores, including local query selectors.
 
 ## Release updates
 
