@@ -3,13 +3,12 @@
 **Orthogonal Target-Aware SAM for Federated Active Learning Under Global Class Imbalance**
 
 [![arXiv preprint](https://img.shields.io/badge/arXiv-2612.12503-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.12503)
+[![Project Page](https://img.shields.io/badge/Project%20Page-FalOTS-2549b1?logo=githubpages&logoColor=white)](https://phutran1005.github.io/FalOTS/)
 [![Code release pending](https://img.shields.io/badge/code-release%20pending-636b7a)](#release-updates)
 [![GitHub stars](https://img.shields.io/github/stars/PhuTran1005/FalOTS?style=flat&logo=github&label=stars)](https://github.com/PhuTran1005/FalOTS/stargazers)
 [![Approximate README views](https://hits.sh/github.com/PhuTran1005/FalOTS.svg?label=README%20views&color=3157b7)](https://hits.sh/github.com/PhuTran1005/FalOTS/)
 
 [Preprint PDF](https://arxiv.org/pdf/2612.12503) · [Project page files](https://github.com/PhuTran1005/FalOTS/tree/project-page/docs) · [GitHub Releases](https://github.com/PhuTran1005/FalOTS/releases)
-
-<!-- When GitHub Pages is live, replace the project page link above with https://phutran1005.github.io/FalOTS/. -->
 
 Dinh Phu Tran, Seon Kwon Kim, Thao Do, Dam Hoang Phuong, Minh Son Hoang, Saad Wazir, Seungmin Yang, and Daeyoung Kim  
 School of Computing, KAIST, Republic of Korea
